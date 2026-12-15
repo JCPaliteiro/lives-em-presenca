@@ -117,7 +117,7 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
   sink.addEventListener('load',function(){if(pend){pend();pend=null;}});
   document.querySelectorAll('form.mlf').forEach(function(f){
     var card=f.closest('.mlcard'),box=card.querySelector('.formbox'),done=card.querySelector('.done'),err=card.querySelector('.err'),b=f.querySelector('button'),lbl=b.textContent,fallback=false;
-    function ok(){box.style.display='none';done.style.display='block';}
+    function ok(){box.style.display='none';done.style.display='block';try{document.dispatchEvent(new CustomEvent('jcp:inscrito',{detail:{nome:card.getAttribute('data-evento')||''}}));}catch(x){}}
     function fail(){b.disabled=false;b.textContent=lbl;err.style.display='block';}
     f.addEventListener('submit',function(e){
       if(fallback){pend=ok;return;}
@@ -131,6 +131,6 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
   });
 })();
 </script>
-<script src="../pixel.js" defer></script>
+<script src="../pixel.js?v=2" defer></script>
 </body>
 </html>

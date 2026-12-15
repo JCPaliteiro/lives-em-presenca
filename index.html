@@ -95,6 +95,7 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
           <label for="traz-dez">O que te traz até aqui? <span style="font-weight:400">(opcional)</span></label>
           <input id="traz-dez" name="fields[o_que_te_traz]" type="text" maxlength="300" placeholder="Uma frase basta: o que procuras receber aqui.">
 
+          <input type="hidden" name="fields[origem]" class="origem" value="" disabled>
           <input type="hidden" name="ml-submit" value="1">
           <input type="hidden" name="anticsrf" value="true">
 
@@ -130,7 +131,7 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
     A gravação é gratuita e chega-te por email.
   </div>
 
-  <section class="card mlcard" aria-labelledby="t-form">
+  <section class="card mlcard" aria-labelledby="t-form" data-evento="Gravação da Live">
     <div class="formbox">
       <h2 id="t-form">Recebe a gravação</h2>
 
@@ -141,7 +142,8 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
         <label for="email">O teu email</label>
         <input id="email" name="fields[email]" type="email" autocomplete="email" required>
 
-        <input type="hidden" name="ml-submit" value="1">
+        <input type="hidden" name="fields[origem]" class="origem" value="" disabled>
+          <input type="hidden" name="ml-submit" value="1">
         <input type="hidden" name="anticsrf" value="true">
 
         <button class="btn" type="submit">Enviar-me a gravação</button>
@@ -175,11 +177,13 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
 </script>
 <script>
 (function(){
+  /* Origem (15 dez 2026): só segue quando o endereço a traz (?origem=… ou anúncio pago), para não apagar a origem já gravada */
+  try{var q=new URLSearchParams(location.search),o=q.get('origem')||(q.get('utm_medium')==='paid'?'anuncio':'');if(o&&/^[a-z0-9_-]{1,30}$/i.test(o))document.querySelectorAll('input.origem').forEach(function(i){i.value=o.toLowerCase();i.disabled=false;});}catch(e){}
   var sink=document.querySelector('iframe[name=ml-sink]'),pend=null;
   sink.addEventListener('load',function(){if(pend){pend();pend=null;}});
   document.querySelectorAll('form.mlf').forEach(function(f){
     var card=f.closest('.mlcard'),box=card.querySelector('.formbox'),done=card.querySelector('.done'),err=card.querySelector('.err'),b=f.querySelector('button'),lbl=b.textContent,fallback=false;
-    function ok(){box.style.display='none';done.style.display='block';}
+    function ok(){box.style.display='none';done.style.display='block';try{document.dispatchEvent(new CustomEvent('jcp:inscrito',{detail:{nome:card.getAttribute('data-evento')||''}}));}catch(x){}}
     function fail(){b.disabled=false;b.textContent=lbl;err.style.display='block';}
     f.addEventListener('submit',function(e){
       if(fallback){pend=ok;return;}
@@ -193,6 +197,6 @@ footer{margin-top:44px;font-size:14px;color:var(--ink-soft)}
   });
 })();
 </script>
-<script src="pixel.js" defer></script>
+<script src="pixel.js?v=2" defer></script>
 </body>
 </html>

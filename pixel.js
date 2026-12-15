@@ -1,9 +1,12 @@
 /* Meta Pixel com consentimento (RGPD). Só carrega depois de "Aceitar".
    Eventos: PageView em todas as páginas; InitiateCheckout ao clicar num link do Stripe;
-   Purchase ao abrir /obrigado/; CompleteRegistration ao enviar o formulário do /obrigado/. */
+   Purchase ao abrir /obrigado/; CompleteRegistration só quando o MailerLite confirma a inscrição
+   (a página dispara o evento "jcp:inscrito"). content_name = página onde aconteceu (v2, 15 dez 2026). */
 (function () {
   var PIXEL_ID = "1471878896288549";
   var KEY = "jcp_cookies";
+  var PAGE = /\/presente\//.test(location.pathname) ? 'Presente do mês'
+    : /\/carta\//.test(location.pathname) ? 'Carta da Presença' : 'Live em Presença';
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
@@ -17,16 +20,18 @@
     fbq('init', PIXEL_ID);
     fbq('track', 'PageView');
     if (/\/obrigado\/?$/.test(location.pathname)) {
-      fbq('track', 'Purchase', { currency: 'EUR', value: 0, content_name: 'Inteireza Divina' });
+      fbq('track', 'Purchase', { currency: 'EUR', value: 0, content_name: PAGE });
     }
   }
   function track(ev, data) { if (window.fbq) fbq('track', ev, data || {}); }
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="buy.stripe.com"], a.buy-btn');
-    if (a) track('InitiateCheckout', { currency: 'EUR', content_name: 'Inteireza Divina' });
+    if (a) track('InitiateCheckout', { currency: 'EUR', content_name: PAGE });
   }, true);
-  document.addEventListener('submit', function () { track('CompleteRegistration', { content_name: 'Inteireza Divina' }); }, true);
+  document.addEventListener('jcp:inscrito', function (e) {
+    track('CompleteRegistration', { content_name: (e.detail && e.detail.nome) || PAGE, status: true });
+  });
 
   function banner() {
     var css = document.createElement('style');
